@@ -103,12 +103,12 @@ INSERT INTO asignacion_jefe_estacion (id, asignacion_funcion_id, nivel_autorizac
 -- Clientes con y sin tarjeta; tarjetas sin asignar.
 -- ------------------------------------------------------------
 
-INSERT INTO cliente (id, codigo_cliente, nombre, email, telefono, direccion) VALUES
-(1, 'CLI-001', 'Laura Sánchez',  'laura@example.com', '611000001', 'C/ Sol 1, Madrid'),
-(2, 'CLI-002', 'Miguel Ortega',  NULL,                '611000002', NULL),
-(3, 'CLI-003', 'Nuria Vidal',    'nuria@example.com', NULL,        'Av. Luna 3, Getafe'),
-(4, 'CLI-004', 'Óscar Pérez',    'oscar@example.com', '611000004', 'C/ Mar 4, Madrid'),
-(5, 'CLI-005', 'Paula Romero',   NULL,                '611000005', NULL);
+INSERT INTO cliente (id, codigo_cliente, nombre, email, telefono, direccion, matricula) VALUES
+(1, 'CLI-001', 'Laura Sánchez',  'laura@example.com', '611000001', 'C/ Sol 1, Madrid', '1111AAA'),
+(2, 'CLI-002', 'Miguel Ortega',  NULL,                '611000002', NULL,               '2222BBB'),
+(3, 'CLI-003', 'Nuria Vidal',    'nuria@example.com', NULL,        'Av. Luna 3, Getafe', '3333CCC'),
+(4, 'CLI-004', 'Óscar Pérez',    'oscar@example.com', '611000004', 'C/ Mar 4, Madrid', '4444DDD'),
+(5, 'CLI-005', 'Paula Romero',   NULL,                '611000005', NULL,               '5555EEE');
 
 INSERT INTO tarjeta_fidelizacion (id, cliente_id, numero_tarjeta, fecha_emision, fecha_asignacion) VALUES
 (1, 1,    'TARJ-0001', '2024-01-10', '2024-01-15'),

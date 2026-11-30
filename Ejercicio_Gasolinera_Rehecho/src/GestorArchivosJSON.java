@@ -39,8 +39,8 @@ public class GestorArchivosJSON implements GestorArchivos {
     //CLIENTES--------------------------------------
 
     @Override
-    public List leerClientes() {
-        List clientes = new ArrayList<>();
+    public List<Cliente> leerClientes() {
+        List<Cliente> clientes = new ArrayList<>();
         if (Files.notExists(rutaClientes)) return clientes;
 
         try (BufferedReader lector = Files.newBufferedReader(rutaClientes)) {
@@ -101,8 +101,8 @@ public class GestorArchivosJSON implements GestorArchivos {
 
     //PAGOS--------------------------------------------
     @Override
-    public List leerPagos() {
-        List pagos = new ArrayList<>();
+    public List<Pago> leerPagos() {
+        List<Pago> pagos = new ArrayList<>();
         if (Files.notExists(rutaPagos)) return pagos;
 
         try (BufferedReader lector = Files.newBufferedReader(rutaPagos)) {

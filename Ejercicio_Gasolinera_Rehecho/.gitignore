@@ -4,6 +4,9 @@ out/
 !**/src/test/**/out/
 .kotlin
 
+### Config local ###
+db.properties
+
 ### Eclipse ###
 .apt_generated
 .classpath

@@ -34,7 +34,7 @@ ORDER BY g.codigo_interno;
 
 -- A2. Clientes con y sin tarjeta; tarjetas sin asignar.
 -- Esperado: clientes 1,3,5 con tarjeta; 2,4 sin tarjeta.
-SELECT c.codigo_cliente, c.nombre, t.numero_tarjeta, t.fecha_asignacion
+SELECT c.codigo_cliente, c.nombre, c.matricula, t.numero_tarjeta, t.fecha_asignacion
 FROM cliente c
 LEFT JOIN tarjeta_fidelizacion t ON t.cliente_id = c.id
 ORDER BY c.codigo_cliente;

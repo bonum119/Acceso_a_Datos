@@ -13,11 +13,24 @@ public class GasolineraGestor {
     private final GestorArchivos gestorArchivos;
 
     public GasolineraGestor() {
-        this.gestorArchivos = new GestorArchivosJSON();
+        this(cargarGestorPorDefecto());
+    }
+
+    public GasolineraGestor(GestorArchivos gestorArchivos) {
+        this.gestorArchivos = gestorArchivos;
         this.clientes = gestorArchivos.leerClientes();
         this.pagos = gestorArchivos.leerPagos();
         this.contadorId = calcularSiguienteId();
         this.contadorPagoId = calcularSiguientePagoId();
+    }
+
+    private static GestorArchivos cargarGestorPorDefecto() {
+        String tipo = System.getProperty("gasolinera.persistencia", "json").trim().toLowerCase();
+        return switch (tipo) {
+            case "csv" -> new GestorArchivosCSV();
+            case "mysql" -> new GestorMySQL();
+            default -> new GestorArchivosJSON();
+        };
     }
 
     private int calcularSiguienteId() {

@@ -1,0 +1,6 @@
+# Copia este archivo como db.properties (en la raíz de Ejercicio_Gasolinera_Rehecho o donde ejecutes la app)
+# y ajusta los valores. No subas db.properties con credenciales reales.
+
+db.url=jdbc:mysql://localhost:3306/gasolinera_ampliacion?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+db.user=root
+db.password=tu_password
