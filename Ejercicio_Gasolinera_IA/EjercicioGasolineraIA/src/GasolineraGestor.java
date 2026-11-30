@@ -1,4 +1,6 @@
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -8,8 +10,12 @@ public class GasolineraGestor {
 
     private List<Cliente> clientes;
     private List<Pago> pagos;
+    private List<Producto> productos;
+    private List<Incidencia> incidencias;
     private int contadorId;
     private int contadorPagoId;
+    private int contadorProductoId;
+    private int contadorIncidenciaId;
     private final GestorArchivos gestorArchivos;
 
     public GasolineraGestor() {
@@ -20,8 +26,20 @@ public class GasolineraGestor {
         this.gestorArchivos = gestorArchivos;
         this.clientes = gestorArchivos.leerClientes();
         this.pagos = gestorArchivos.leerPagos();
+        this.productos = new ArrayList<>();
+        this.incidencias = new ArrayList<>();
         this.contadorId = calcularSiguienteId();
         this.contadorPagoId = calcularSiguientePagoId();
+        this.contadorProductoId = 1;
+        this.contadorIncidenciaId = 1;
+        cargarDatosDemo();
+    }
+
+    private void cargarDatosDemo() {
+        // Datos de ejemplo en memoria para empezar a probar el modelo nuevo.
+        productos.add(new Producto(contadorProductoId++, "REF-AGUA", "Agua 0.5L", new BigDecimal("1.20"), true));
+        productos.add(new Producto(contadorProductoId++, "REF-CAFE", "Cafe grano", new BigDecimal("18.50"), true));
+        incidencias.add(new Incidencia(contadorIncidenciaId++, "INC-001", "Surtidor 2 lento", LocalDateTime.now(), "ABIERTA", null));
     }
 
     private static GestorArchivos cargarGestorPorDefecto() {
@@ -167,5 +185,57 @@ public class GasolineraGestor {
             }
         }
         return "Desconocido";
+    }
+
+    // --- Nuevas funcionalidades (fase inicial) ---
+
+    public void altaProducto(String referencia, String descripcion, double precio) {
+        Producto p = new Producto(contadorProductoId++, referencia, descripcion, BigDecimal.valueOf(precio), true);
+        productos.add(p);
+        System.out.println("Producto registrado: " + p);
+    }
+
+    public void listarProductos() {
+        if (productos.isEmpty()) {
+            System.out.println("No hay productos registrados.\n");
+            return;
+        }
+        for (Producto p : productos) {
+            System.out.println(p);
+        }
+        System.out.println();
+    }
+
+    public void altaIncidencia(String descripcion) {
+        String ref = String.format("INC-%03d", contadorIncidenciaId);
+        Incidencia i = new Incidencia(contadorIncidenciaId++, ref, descripcion, LocalDateTime.now(), "ABIERTA", null);
+        incidencias.add(i);
+        System.out.println("Incidencia registrada: " + i);
+    }
+
+    public void listarIncidencias() {
+        if (incidencias.isEmpty()) {
+            System.out.println("No hay incidencias registradas.\n");
+            return;
+        }
+        for (Incidencia i : incidencias) {
+            System.out.println(i);
+        }
+        System.out.println();
+    }
+
+    public void crearVentaDemo() {
+        // Demo simple en memoria: no persiste aún en MySQL/CSV/JSON.
+        if (productos.isEmpty()) {
+            System.out.println("No hay productos para crear una venta demo.");
+            return;
+        }
+        Venta venta = new Venta(1, "TCK-DEMO-001", LocalDateTime.now(), null);
+        Producto p = productos.get(0);
+        venta.addLinea(new LineaVenta(p.getId(), p.getDescripcion(), new BigDecimal("2"), p.getPrecioVenta()));
+        System.out.println("Venta demo creada: " + venta);
+        for (LineaVenta l : venta.getLineas()) {
+            System.out.println("  - " + l);
+        }
     }
 }

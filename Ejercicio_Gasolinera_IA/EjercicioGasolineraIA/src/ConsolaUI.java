@@ -34,6 +34,21 @@ public class ConsolaUI {
                 case "5":
                     consultarPagos();
                     break;
+                case "6":
+                    altaProducto();
+                    break;
+                case "7":
+                    listarProductos();
+                    break;
+                case "8":
+                    altaIncidencia();
+                    break;
+                case "9":
+                    listarIncidencias();
+                    break;
+                case "10":
+                    gestor.crearVentaDemo();
+                    break;
                 case "0":
                     terminar = true;
                     System.out.println("Hasta pronto.");
@@ -48,6 +63,28 @@ public class ConsolaUI {
     private void consultarPagos() {
         System.out.println("\n=== LISTA DE PAGOS ===");
         gestor.mostrarPagos();
+    }
+
+    private void altaProducto() {
+        String referencia = leerTexto("Referencia: ");
+        String descripcion = leerTexto("Descripción: ");
+        double precio = leerDouble("Precio venta: ");
+        gestor.altaProducto(referencia, descripcion, precio);
+    }
+
+    private void listarProductos() {
+        System.out.println("\n=== LISTA DE PRODUCTOS ===");
+        gestor.listarProductos();
+    }
+
+    private void altaIncidencia() {
+        String descripcion = leerTexto("Descripción incidencia: ");
+        gestor.altaIncidencia(descripcion);
+    }
+
+    private void listarIncidencias() {
+        System.out.println("\n=== LISTA DE INCIDENCIAS ===");
+        gestor.listarIncidencias();
     }
 
     private void procesarPago() {
@@ -134,6 +171,11 @@ public class ConsolaUI {
                 "3. Buscar clientes\n" +
                 "4. Procesar un pago de repostaje\n" +
                 "5. Consultar pagos\n" +
+                "6. Alta producto (demo)\n" +
+                "7. Listar productos\n" +
+                "8. Alta incidencia (demo)\n" +
+                "9. Listar incidencias\n" +
+                "10. Crear venta demo\n" +
                 "0. Salir\n" +
                 "Opción:\n");
     }
