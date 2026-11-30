@@ -193,10 +193,8 @@ CREATE TABLE cliente (
   email          VARCHAR(120) NULL,
   telefono       VARCHAR(30)  NULL,
   direccion      VARCHAR(255) NULL,
-  matricula      VARCHAR(15)  NULL COMMENT 'Compatibilidad legacy: matrícula del ejercicio anterior',
   PRIMARY KEY (id),
-  UNIQUE KEY uq_cliente_codigo (codigo_cliente),
-  UNIQUE KEY uq_cliente_matricula (matricula)
+  UNIQUE KEY uq_cliente_codigo (codigo_cliente)
 ) ENGINE=InnoDB COMMENT='Clientes registrados; compras anónimas no generan fila';
 
 -- Criterio de contacto: nombre y código obligatorios. email/teléfono/dirección

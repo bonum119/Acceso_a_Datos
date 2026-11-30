@@ -157,7 +157,6 @@ Todas con PK autoincremental propia y FK UNIQUE a `asignacion_funcion`.
 | `email` | VARCHAR(120) | Sí | NULL | Opcional; criterio: puede faltar si hay teléfono u otro contacto. |
 | `telefono` | VARCHAR(30) | Sí | NULL | Opcional. |
 | `direccion` | VARCHAR(255) | Sí | NULL | Opcional. |
-| `matricula` | VARCHAR(15) | Sí | NULL | **Compatibilidad legacy**. Matrícula usada por el ejercicio CSV/JSON antiguo; UNIQUE cuando está informada. |
 
 **Regla de contacto**: “No es obligatorio facilitar todos los medios de contacto”. Criterio propuesto: al menos nombre y código obligatorios; email/teléfono/dirección opcionales, pero se recomienda CHECK suave o validación de aplicación para exigir al menos un medio de contacto. Se documentará la decisión final en esquema.
 
