@@ -1,0 +1,4 @@
+# Copia como db.properties y ajusta credenciales. No subas db.properties real.
+db.url=jdbc:mysql://localhost:3306/gasolinera_ia?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+db.user=root
+db.password=tu_password
