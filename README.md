@@ -33,10 +33,13 @@ dominio ampliado y el trigger automático de historial de precios.
 │   └── README.md
 ├── docs/
 │   ├── compatibilidad.md
+│   ├── decisiones-java.md
 │   ├── modelo-relacional.md
+│   ├── operaciones-jdbc-futuras.md
 │   ├── reglas-negocio.md
 │   └── README.md
 ├── AGENTS.md
+├── AUDITORIA_IA.odt
 └── README.md
 ```
 
@@ -114,8 +117,12 @@ java "-Dgasolinera.persistencia=mysql" -cp $build Main  # requiere driver + db.p
 
 La demo del menú (opciones 6-10) crea productos, incidencias y una venta en
 memoria; todavía **no** persiste esos objetos nuevos en MySQL/CSV/JSON. La
-demostración de cantidades e importes por modalidad se añadirá en el siguiente
-paso del modelo Java (`DemoModalidadesProducto`).
+demostración completa de cantidades, importes, funciones, cobros y devoluciones
+se ejecuta con:
+
+```powershell
+java -cp $build DemoModalidadesProducto
+```
 
 ## 6. Estado de la entrega
 
@@ -123,13 +130,18 @@ paso del modelo Java (`DemoModalidadesProducto`).
 - [x] Scripts `01`–`05` y trigger obligatorio de historial de precios.
 - [x] Compatibilidad CSV/JSON conservada y persistencia legacy MySQL disponible.
 - [x] Reglas de negocio documentadas: garantizadas vs. pendientes.
-- [ ] Modelo Java completo (>15 clases) y validación de modalidades (en curso).
-- [ ] Justificación Java ↔ MySQL y tres operaciones JDBC futuras (pendiente).
-- [ ] `AUDITORIA_IA.odt` con tres intervenciones de IA (pendiente).
+- [x] Modelo Java completo (32 clases/enums de dominio) y validación de modalidades.
+- [x] Demo `DemoModalidadesProducto` y verificación CSV/JSON tras los cambios.
+- [x] Justificación Java ↔ MySQL y tres operaciones JDBC futuras.
+- [x] `AUDITORIA_IA.odt` con tres intervenciones de IA.
+- [ ] Ejecución real de los scripts contra MySQL (sin servidor en este entorno).
 
 ## 7. Enlaces internos
 
-- Decisiones de diseño y reglas: [`docs/modelo-relacional.md`](docs/modelo-relacional.md)
-  y [`docs/reglas-negocio.md`](docs/reglas-negocio.md).
+- Decisiones de diseño y reglas: [`docs/modelo-relacional.md`](docs/modelo-relacional.md),
+  [`docs/decisiones-java.md`](docs/decisiones-java.md) y
+  [`docs/reglas-negocio.md`](docs/reglas-negocio.md).
+- Operaciones JDBC previstas: [`docs/operaciones-jdbc-futuras.md`](docs/operaciones-jdbc-futuras.md).
 - Compatibilidad legacy: [`docs/compatibilidad.md`](docs/compatibilidad.md).
+- Auditoría de IA: [`AUDITORIA_IA.odt`](AUDITORIA_IA.odt).
 - Instrucciones SQL: [`sql/README.md`](sql/README.md).

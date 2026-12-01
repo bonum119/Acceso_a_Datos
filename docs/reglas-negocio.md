@@ -55,6 +55,18 @@ ejemplo sean correctos.
 | Historial no se escribe en el alta | TRIGGER: solo `UPDATE`, no `INSERT` | `02_triggers.sql`, `03_datos.sql` |
 | `ROLLBACK` elimina cambio y entrada histórica | TRIGGER + InnoDB (misma transacción) | B5 |
 | Todas las tablas con PK entera autoincremental | BD: 24 tablas verificadas | `01_esquema.sql` |
+| Cantidad según modalidad (enteros o precisión de pesada) | JAVA (modelo): `ModalidadEnvasado` / `ModalidadGranel` | Demo §1 |
+| Importe `HALF_UP` a 2 decimales y precio cobrado inmutable | JAVA (modelo): `LineaVenta.getImporte()` usa el precio de la línea | Demo §2 y §3 |
+| Número visible de surtidor no repetido en la estación | JAVA (modelo): `Gasolinera.addSurtidor` | Demo §4 |
+| Funciones distintas simultáneas, sin solape del mismo tipo | JAVA (modelo): `Empleado.asignarFuncion` | Demo §5 |
+| Sin ciclos directos/indirectos de supervisión | JAVA (modelo): `Empleado.setSupervisor` / `puedeSupervisar` | Demo §5 |
+| Acuerdo proveedor-producto e inscripción cliente-campaña no duplicados | JAVA (modelo): `Proveedor.addAcuerdo` / `CampanaPromocional.inscribir` | Demo §6 y §7 |
+| Venta `PAGADA` solo si hay líneas y la suma de cobros coincide | JAVA (modelo): `Venta.confirmarPago` | Demo §8 |
+| Devolución ≤ cantidad de línea, calculada con el precio original | JAVA (modelo): `Devolucion` | Demo §8 |
+
+> Las reglas marcadas como JAVA (modelo) están garantizadas **en memoria** por la
+> demo; para garantizarlas con concurrencia y persistencia hay que llevarlas a
+> las transacciones descritas en la sección 2.
 
 ## 2. Reglas pendientes de control adicional (fase 2)
 
@@ -63,14 +75,13 @@ ejemplo sean correctos.
 | Alta atómica estación + ficha | `UNIQUE` impide ficha huérfana, pero no impide estación sin ficha si se confirman por separado; MySQL no tiene FKs diferidas | Servicio JDBC: `INSERT` estación + `INSERT` ficha en una sola transacción; `COMMIT` único | D1 en `04_comprobaciones.sql` |
 | Estación con al menos un surtidor; no retirar el último | Restricción de agregación mínima | Transacción de alta/baja con `SELECT COUNT(*) ... FOR UPDATE` antes de borrar; opcional trigger `BEFORE DELETE` | D2 |
 | Proveedor y producto no aislados por borrar el último acuerdo | Agregación mínima en M:N en ambos sentidos | Transacción que verifica que ambos siguen con >= 1 acuerdo antes de confirmar | D3 |
-| No solapamiento del mismo tipo de función para un empleado | UNIQUE no controla rangos de fechas | Validación transaccional con bloqueo de las filas del empleado/tipo y comparación de intervalos | D4 |
+| No solapamiento del mismo tipo de función para un empleado | Java ya lo valida en memoria, pero UNIQUE no controla rangos de fechas ni concurrencia | Reutilizar `Empleado.asignarFuncion` dentro de una transacción con `SELECT ... FOR UPDATE` sobre las filas del empleado/tipo | D4 |
 | Coherencia `tipo_funcion` ↔ tabla de detalle | MySQL no impone herencia | Servicio de dominio que crea la fila de detalle adecuada; opcional trigger de consistencia | `docs/modelo-relacional.md` §2.6 |
-| Sin ciclos directos/indirectos de supervisión | Requiere cierre transitivo; CHECK solo ve un registro | Recorrer la cadena `supervisor_id` antes del `UPDATE`, detectando repetición; bloquear filas | D5 |
-| Modalidad inmutable del producto | CHECK impide valores nuevos, pero no prohíbe cambiar `ENVASADO` a `GRANEL` | No exponer `UPDATE` de `tipo_modalidad`; opcional trigger `BEFORE UPDATE` | §2.9 del modelo |
+| Sin ciclos directos/indirectos de supervisión | Java ya recorre la cadena en memoria; CHECK solo ve un registro | Reutilizar `puedeSupervisar` antes del `UPDATE` con bloqueo de las filas implicadas | D5 |
+| Modalidad inmutable del producto | Java ya no expone setter, pero CHECK no prohíbe cambiar `ENVASADO` a `GRANEL` desde SQL | No exponer `UPDATE` de `tipo_modalidad`; opcional trigger `BEFORE UPDATE` | §2.9 del modelo |
 | Venta con al menos una línea al confirmarse | Conteo mínimo | Crear venta y líneas en la misma transacción y marcar estado solo si hay líneas | D7 (variante) |
-| Venta `PAGADA` ⇔ `SUM(pagos) = importe_total` | Agregación dinámica | Transacción de cobro que sume con bloqueo y actualice el estado | D7 |
-| Devoluciones acumuladas ≤ cantidad e importe de línea | Suma histórica; concurrencia | `SELECT ... FOR UPDATE` sobre `linea_venta`, sumar devoluciones y validar cantidad/importe antes de insertar | D6 |
-| Cantidad válida según modalidad (enteros vs precisión) | El CHECK solo garantiza `> 0` | **JAVA (modelo)**: validación en `ModalidadVenta` / subclases de producto; refuerzo BD opcional | Demo Java (siguiente paso) |
+| Venta `PAGADA` ⇔ `SUM(pagos) = importe_total` | Java ya lo valida en memoria; falta bloqueo y persistencia atómica | Transacción de cobro que sume con bloqueo y actualice el estado | D7 |
+| Devoluciones acumuladas ≤ cantidad e importe de línea | Java valida una devolución sobre la línea; falta la suma histórica concurrente | `SELECT ... FOR UPDATE` sobre `linea_venta`, sumar devoluciones y validar cantidad/importe antes de insertar | D6 |
 | No editar/borrar entradas del historial de precios | BD no distingue usuario de aplicación | No exponer operaciones; revocar `UPDATE`/`DELETE` al usuario de aplicación | §4 del modelo |
 | No modificar líneas de ventas cerradas | Regla de negocio | Control en aplicación; trigger opcional propuesto como ampliación | D7 / enunciado |
 
@@ -94,6 +105,10 @@ ejemplo sean correctos.
   (11.90 / 7.50 / 24.00 / 22.45 / 5.60) y al menos 11 líneas.
 - `sql/04_comprobaciones.sql`: secciones A (datos) y B (trigger y rollback).
 - `sql/05_errores_esperados.sql`: E1–E10 para UNIQUE, FK y CHECK.
+- `DemoModalidadesProducto.java`: comprobaciones Java de modalidades, precio,
+  funciones, estación, campaña, acuerdo, cobro y devolución (incluye rechazos).
+- `GestorArchivosCSV` / `GestorArchivosJSON`: lectura y escritura verificadas de
+  4 clientes y 4 pagos legacy sin cambios de formato.
 
 > Nota: en el entorno de desarrollo no hay servidor MySQL instalado, por lo que
 > las evidencias son los propios scripts y sus resultados esperados documentados.

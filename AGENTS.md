@@ -34,7 +34,9 @@ que conserva persistencia CSV y JSON y añade MySQL/JDBC en la fase 1.
 - `Ejercicio_Gasolinera_IA/EjercicioGasolineraIA/src/` — código Java.
 - `Ejercicio_Gasolinera_IA/EjercicioGasolineraIA/sql/schema_legacy.sql` — esquema mínimo legacy.
 - `sql/` — scripts 01-05 de la ampliación.
-- `docs/` — modelo relacional, compatibilidad, reglas de negocio y decisiones Java.
+- `docs/` — modelo relacional, compatibilidad, reglas de negocio, decisiones Java
+  y operaciones JDBC futuras.
+- `AUDITORIA_IA.odt` — tres intervenciones de IA en la raíz del repositorio.
 
 ## Comandos útiles (Windows / PowerShell)
 

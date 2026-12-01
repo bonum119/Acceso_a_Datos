@@ -37,9 +37,13 @@ public class GasolineraGestor {
 
     private void cargarDatosDemo() {
         // Datos de ejemplo en memoria para empezar a probar el modelo nuevo.
-        productos.add(new Producto(contadorProductoId++, "REF-AGUA", "Agua 0.5L", new BigDecimal("1.20"), true));
-        productos.add(new Producto(contadorProductoId++, "REF-CAFE", "Cafe grano", new BigDecimal("18.50"), true));
-        incidencias.add(new Incidencia(contadorIncidenciaId++, "INC-001", "Surtidor 2 lento", LocalDateTime.now(), "ABIERTA", null));
+        productos.add(new Producto(contadorProductoId++, "REF-AGUA", "Agua 0.5L",
+                new BigDecimal("1.20"), Producto.ACTIVO, new ModalidadEnvasado(), "0.5 L"));
+        productos.add(new Producto(contadorProductoId++, "REF-CAFE", "Cafe grano",
+                new BigDecimal("18.50"), Producto.ACTIVO,
+                new ModalidadGranel(new BigDecimal("0.100"))));
+        incidencias.add(new Incidencia(contadorIncidenciaId++, "INC-001", "Surtidor 2 lento",
+                LocalDateTime.now(), "ABIERTA", null));
     }
 
     private static GestorArchivos cargarGestorPorDefecto() {
@@ -232,7 +236,7 @@ public class GasolineraGestor {
         }
         Venta venta = new Venta(1, "TCK-DEMO-001", LocalDateTime.now(), null);
         Producto p = productos.get(0);
-        venta.addLinea(new LineaVenta(p.getId(), p.getDescripcion(), new BigDecimal("2"), p.getPrecioVenta()));
+        venta.addLinea(new LineaVenta(1, p, 1, new BigDecimal("2"), p.getPrecioVenta()));
         System.out.println("Venta demo creada: " + venta);
         for (LineaVenta l : venta.getLineas()) {
             System.out.println("  - " + l);

@@ -33,6 +33,9 @@ ventas de tienda/devoluciones persistentes.
 | `matricula` | `String` | Sí | Se convierte a mayúsculas en UI; se usa para evitar duplicados por matrícula (case-insensitive). |
 
 - `toString()`: `ID: {id} Nombre: {nombre} teléfono: {telefono} matricula: {matricula}`
+- Ampliación opcional (no serializada en CSV/JSON): `codigoCliente`, `email`,
+  `direccion` y referencia a `TarjetaFidelizacion`. El constructor de 4
+  argumentos sigue siendo el que usan los gestores de archivos y la UI.
 
 ### 2.2 `Pago` (`src/Pago.java`)
 
@@ -48,6 +51,9 @@ Representa un **pago de repostaje** del ejercicio antiguo, no el cobro de venta 
 | `combustible` | `String` | Sí | Texto libre. |
 
 - `toString()`: `ID: {id} ID Cliente: {idCliente} Fecha: {fecha} Importe: {importe} Litros: {litros} Combustible: {combustible}`
+- `getTipoPago()`: nuevo método derivado que devuelve la constante `REPOSTAJE_LEGACY`.
+  **No añade campo**, por lo que CSV y JSON no cambian; sirve para que la futura
+  migración JDBC escriba `pago.tipo_pago` sin reinterpretar estos registros.
 
 **Riesgo de compatibilidad principal**: el enunciado nuevo pide integrar información de cobro con `Pagos` y conservar campos/comportamientos anteriores. Cualquier ampliación debe evitar reinterpretar silenciosamente estos registros de repostaje.
 
@@ -209,5 +215,7 @@ Reglas visibles:
   escribe y vuelve a leer los mismos 4 clientes/4 pagos sin pérdida de campos.
 - **Validaciones nuevas**: se aplican solo al modelo nuevo (`BigDecimal`,
   modalidades), sin alterar registros legacy válidos.
-- **Pendiente para la fase 2**: CRUD JDBC del esquema ampliado y demostración
-  Java de cantidades/importes por modalidad.
+- **Ya completado en fase 1**: demostración Java de cantidades/importes por
+  modalidad (`DemoModalidadesProducto`) sin tocar los formatos legacy.
+- **Pendiente para la fase 2**: CRUD JDBC del esquema ampliado y ejecución real
+  de los scripts en MySQL. Ver `operaciones-jdbc-futuras.md`.

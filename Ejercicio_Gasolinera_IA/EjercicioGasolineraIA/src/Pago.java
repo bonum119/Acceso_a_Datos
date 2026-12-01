@@ -2,6 +2,9 @@ import java.time.LocalDate;
 
 public class Pago {
 
+    /** Valor que se persiste en pago.tipo_pago al migrar estos registros a MySQL. */
+    public static final String TIPO_REPOSTAJE_LEGACY = "REPOSTAJE_LEGACY";
+
     private int id;
     private String idCliente;
     private LocalDate fecha;
@@ -64,6 +67,11 @@ public class Pago {
 
     public void setCombustible(String combustible) {
         this.combustible = combustible;
+    }
+
+    /** Constante derivada: no cambia el formato CSV/JSON ni los campos de la clase. */
+    public String getTipoPago() {
+        return TIPO_REPOSTAJE_LEGACY;
     }
 
     @Override
